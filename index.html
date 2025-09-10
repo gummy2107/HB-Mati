@@ -1,0 +1,430 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Our little space</title>
+  <meta name="description" content="A cute little lockable gift for my bear" />
+  <link rel="icon" href="favicon.ico" type="image/x-icon">
+
+  <style>
+    :root{
+      --bg:#fff8fb;
+      --fg:#2b2b2b;
+      --accent:#ff6b9c;
+      --accent-2:#ff9fc0;
+      --card:#ffffff;
+      --muted:#7a7a7a;
+      --ring:rgba(255,107,156,.35);
+      --radius:22px;
+    }
+    *{box-sizing:border-box}
+    html,body{height:100%}
+    body{
+      margin:0;
+      font-family: ui-sans-serif, system-ui, -apple-system, Segoe UI, Roboto, Helvetica, Arial, "Apple Color Emoji", "Segoe UI Emoji";
+      background: radial-gradient(1000px 600px at 50% -10%, #ffe3ee, transparent), var(--bg);
+      color:var(--fg);
+      display:grid; place-items:center; padding:24px;
+    }
+    .app{width:min(940px, 100%);}
+    .card{background:var(--card); border-radius:var(--radius); box-shadow:0 20px 50px rgba(0,0,0,.08); overflow:hidden}
+    .card-head{padding:28px 24px 10px; text-align:center}
+    .title{font-size:clamp(24px, 5vw, 40px); margin:0; letter-spacing:.3px}
+    .subtitle{margin:.25rem 0 1rem; color:var(--muted)}
+    .lock-wrap{display:grid; place-items:center; padding:14px 24px 28px}
+    .heart{width:min(420px, 72vw); aspect-ratio:1/1; position:relative;}
+    .heart svg{position:absolute; inset:0; width:100%; height:100%; filter: drop-shadow(0 10px 25px rgba(255,107,156,.5));}
+    .dials{position:absolute; left:50%; top:56%; transform:translate(-50%,-50%);
+      display:flex; gap:8px; background:#fff; padding:12px; border-radius:16px; box-shadow:0 10px 25px rgba(0,0,0,.1);
+    }
+    .dial{display:grid; grid-template-rows:auto 42px auto; align-items:center; justify-items:center; width:48px}
+    .dial button{all:unset; display:grid; place-items:center; width:36px; height:28px; border-radius:10px; cursor:pointer;}
+    .dial button:hover{background:rgba(0,0,0,.06)}
+    .dial input{width:48px; height:42px; border:none; text-align:center; font-size:20px; font-weight:700; background:#f5f5f5; border-radius:10px}
+    .hint{margin-top:10px; text-align:center; font-style:italic; color:#b04a67}
+    .unlock-btn{margin-top:18px; display:block; margin-inline:auto; padding:12px 18px; border:none; border-radius:999px; background:linear-gradient(135deg, var(--accent), var(--accent-2)); color:white; font-weight:700; cursor:pointer; box-shadow:0 10px 25px var(--ring)}
+    .unlock-btn:active{transform:translateY(1px)}
+    .footer-note{margin:6px auto 0; width:fit-content; color:var(--muted); font-size:14px}
+    
+    /* Estilos para el contenido desbloqueado */
+    .content{
+      display:none; 
+      animation:fade .6s ease forwards;
+      background: linear-gradient(45deg, #ffe8f1, #fff0f7, #ffe3ee, #ffeaf3);
+      background-size: 400% 400%;
+      animation: gradientShift 8s ease-in-out infinite, fade .6s ease forwards;
+    }
+    
+    .content-inner{
+      padding:28px; 
+      display:grid; 
+      gap:28px;
+      align-items:center;
+      justify-items:center;
+      text-align:center;
+    }
+    
+    /* Tarjetita del mensaje */
+    .love-card{
+      background: linear-gradient(135deg, #fff, #fef7fa);
+      border-radius:20px; 
+      padding:28px; 
+      box-shadow: 0 15px 40px rgba(255,107,156,.15), 0 5px 15px rgba(0,0,0,.05);
+      border: 2px solid rgba(255,107,156,.1);
+      position:relative;
+      max-width:600px;
+      transform:translateY(20px);
+      opacity:0;
+      animation: slideUp 1s ease .3s forwards;
+    }
+    
+    .love-card p{
+      margin:0;
+      line-height:1.7;
+      color:var(--fg);
+      font-size:16px;
+    }
+    
+    /* Contenedor centrado para el enlace de Drive */
+    .drive-link-container {
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      width: 100%;
+      padding: 20px;
+      transform: translateY(10px);
+      opacity: 0;
+      animation: slideUp 1s ease .5s forwards;
+    }
+    
+    .drive-link {
+      background: linear-gradient(135deg, #ff6b9c, #ff9fc0);
+      background-clip: text;
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      color: #ff6b9c;
+      font-weight: bold;
+      text-decoration: none;
+      padding: 12px 20px;
+      border-radius: 15px;
+      border: 2px solid rgba(255,107,156,.2);
+      background-color: rgba(255,255,255,.8);
+      transition: all 0.3s ease;
+      display: inline-block;
+      text-align: center;
+      box-shadow: 0 8px 20px rgba(255,107,156,.15);
+      word-break: break-all;
+      max-width: 90%;
+    }
+    
+    .drive-link:hover {
+      transform: translateY(-2px);
+      box-shadow: 0 12px 30px rgba(255,107,156,.25);
+      border-color: rgba(255,107,156,.4);
+    }
+    
+    /* QR centrado con animación */
+    .qr-container{
+      display:flex;
+      flex-direction:column;
+      align-items:center;
+      gap:16px;
+      transform:scale(0);
+      opacity:0;
+      animation: popIn 1s ease .8s forwards;
+    }
+    
+    .qr{
+      display:grid; 
+      place-items:center; 
+      padding:24px; 
+      background:#fff; 
+      border-radius:20px; 
+      box-shadow:0 15px 40px rgba(255,107,156,.2), 0 5px 15px rgba(0,0,0,.05);
+      border: 3px solid rgba(255,107,156,.1);
+    }
+    
+    .qr img{
+      width:100%; 
+      max-width:280px; 
+      height:auto;
+      border-radius:12px;
+    }
+    
+    .qr-label{
+      color:var(--accent);
+      font-weight:600;
+      font-size:14px;
+      text-transform:uppercase;
+      letter-spacing:1px;
+    }
+    
+    .ribbon{
+      position:relative; 
+      padding:16px 24px; 
+      border-radius:15px; 
+      background:linear-gradient(135deg, #ffe1eb, #ffd3e3); 
+      color:#b04a67; 
+      text-align:center; 
+      font-weight:700;
+      font-size:18px;
+      box-shadow: 0 10px 25px rgba(255,107,156,.15);
+      transform:translateY(-10px);
+      opacity:0;
+      animation: slideDown 1s ease forwards;
+    }
+    
+    .confetti{pointer-events:none; position:fixed; inset:0; overflow:hidden}
+    .confetti i{
+      position:absolute; 
+      width:12px; 
+      height:16px; 
+      background:linear-gradient(180deg, #ff6b9c, #ffd1e1); 
+      animation:fall 2s linear forwards; 
+      opacity:.9;
+      border-radius:2px;
+    }
+    
+    .gift-link {
+      color: #c281a2;
+      font-weight: bold;
+      text-decoration: underline;
+      transition: 0.3s;
+    }
+
+    .gift-link:hover {
+      color: #c2185b;
+    }
+    
+    /* Animaciones */
+    @keyframes fade{
+      from{opacity:0; transform:translateY(6px)} 
+      to{opacity:1; transform:translateY(0)}
+    }
+    
+    @keyframes gradientShift{
+      0%, 100% { background-position: 0% 50% }
+      25% { background-position: 100% 50% }
+      50% { background-position: 100% 100% }
+      75% { background-position: 0% 100% }
+    }
+    
+    @keyframes slideUp{
+      to{transform:translateY(0); opacity:1}
+    }
+    
+    @keyframes slideDown{
+      to{transform:translateY(0); opacity:1}
+    }
+    
+    @keyframes popIn{
+      0%{transform:scale(0) rotate(-180deg); opacity:0}
+      70%{transform:scale(1.1) rotate(0deg); opacity:1}
+      100%{transform:scale(1) rotate(0deg); opacity:1}
+    }
+    
+    @keyframes floatIn{
+      0%{
+        transform:translateY(50px) scale(0.8);
+        opacity:0;
+      }
+      50%{
+        transform:translateY(-10px) scale(1.05);
+        opacity:0.8;
+      }
+      100%{
+        transform:translateY(0) scale(1);
+        opacity:1;
+      }
+    }
+    
+    @keyframes gentleFloat{
+      0%, 100%{
+        transform:translateY(0px);
+      }
+      50%{
+        transform:translateY(-8px);
+      }
+    }
+    
+    @keyframes sparkle{
+      0%, 100%{
+        filter:brightness(1) contrast(1);
+      }
+      50%{
+        filter:brightness(1.1) contrast(1.05);
+      }
+    }
+    
+    @keyframes labelGlow{
+      0%{
+        color:var(--accent);
+        text-shadow:none;
+      }
+      100%{
+        color:#e53f7c;
+        text-shadow:0 0 10px rgba(255,107,156,.5);
+      }
+    }
+    
+    @keyframes fall{
+      to{transform:translateY(110vh) rotate(340deg)}
+    }
+    
+    /* Responsive */
+    @media (max-width:660px){
+      .love-card{ padding:20px; margin:0 10px }
+      .qr{ padding:18px }
+      .qr img{ max-width:240px }
+      .drive-link { 
+        padding: 14px 24px; 
+        font-size: 16px;
+      }
+    }
+  </style>
+</head>
+<body>
+  <div class="app">
+    <!-- LOCK VIEW -->
+    <section id="lock" class="card" aria-labelledby="t">
+      <div class="card-head">
+        <h1 id="t" class="title">Happy Birthday!!</h1>
+      </div>
+      <div class="lock-wrap">
+        <div class="heart" aria-hidden="true">
+          <svg viewBox="0 0 600 620" role="img" aria-label="Heart Lock">
+            <defs>
+              <linearGradient id="g" x1="0" x2="1" y1="0" y2="1">
+                <stop offset="0%" stop-color="#ff6b9c"/>
+                <stop offset="100%" stop-color="#ff9fc0"/>
+              </linearGradient>
+              <radialGradient id="shine" cx="0.3" cy="0.3" r="0.6">
+                <stop offset="0%" stop-color="#fff" stop-opacity="0.7"/>
+                <stop offset="80%" stop-color="#fff" stop-opacity="0"/>
+              </radialGradient>
+              <linearGradient id="shadow" x1="0" x2="0" y1="0" y2="1">
+                <stop offset="0%" stop-color="#e53f7c" stop-opacity="0.18"/>
+                <stop offset="100%" stop-color="#2b2b2b" stop-opacity="0.12"/>
+              </linearGradient>
+            </defs>
+            <!-- Sombra inferior -->
+            <ellipse cx="300" cy="610" rx="120" ry="18" fill="url(#shadow)" opacity="0.5"/>
+            <!-- Corazón principal -->
+            <path d="M300 50c-85 0-155 70-155 155v70h60v-70c0-52 43-95 95-95s95 43 95 95v70h60v-70c0-85-70-155-155-155Z" fill="url(#g)" opacity=".85"/>
+            <path d="M300 610c-5 0-10-2-14-5-125-95-166-138-192-186-41-77-7-176 84-201 53-14 99 8 122 35 23-27 69-49 122-35 91 25 125 124 84 201-26 49-67 92-192 186-4 3-9 5-14 5Z" fill="url(#g)"/>
+            <!-- Brillo superior izquierdo -->
+            <ellipse cx="220" cy="180" rx="60" ry="22" fill="url(#shine)" opacity="0.7"/>
+            <!-- Brillo inferior derecho -->
+            <ellipse cx="380" cy="420" rx="38" ry="14" fill="url(#shine)" opacity="0.4"/>
+            <!-- Líneas decorativas -->
+            <path d="M250 120 Q270 100 300 120" stroke="#fff" stroke-width="6" opacity="0.25" fill="none"/>
+            <path d="M340 140 Q370 110 390 150" stroke="#fff" stroke-width="4" opacity="0.18" fill="none"/>
+          </svg>
+          <div class="dials" role="group" aria-label="Lock code">
+            <div class="dial"><button data-dir="up">▲</button><input inputmode="numeric" maxlength="1" value="0"><button data-dir="down">▼</button></div>
+            <div class="dial"><button data-dir="up">▲</button><input inputmode="numeric" maxlength="1" value="0"><button data-dir="down">▼</button></div>
+            <div class="dial"><button data-dir="up">▲</button><input inputmode="numeric" maxlength="1" value="0"><button data-dir="down">▼</button></div>
+            <div class="dial"><button data-dir="up">▲</button><input inputmode="numeric" maxlength="1" value="0"><button data-dir="down">▼</button></div>
+            <div class="dial"><button data-dir="up">▲</button><input inputmode="numeric" maxlength="1" value="0"><button data-dir="down">▼</button></div>
+          </div>
+        </div>
+        <p class="hint">Pista:</p>
+        <a href="https://gummy2107.github.io/translator/" target="_blank" class="gift-link"> Dieser Link wird Ihnen helfen.</a>
+        <button id="unlock" class="unlock-btn">Open</button>
+        <div class="footer-note">*</div>
+      </div>
+    </section>
+
+    <!-- CONTENT VIEW -->
+    <section id="content" class="card content">
+      <div class="content-inner">
+        <div class="ribbon">Happy Birthday!</div>
+        
+        <div class="love-card">
+          <p>This is a small gift for your birthday. I truly enjoyed creating it because I wanted to make something special just for you. Happy birthday, my love. I hope you like it. More than anything, I just want you to know that I love you, and even if we've had our disagreements, I'll always be here for you. I know we're not going through the best of times, but that's no reason not to do something special for you.</p>
+        </div>
+        
+        <div class="drive-link-container">
+          <a href="https://drive.google.com/drive/folders/1vdn0aOmHgfUTGJNDW4NiW2JuDmMtoPzQ?usp=sharing" 
+             target="_blank" 
+             class="drive-link">
+Klicken Sie hier für Ihr besonderes Geschenk 💕
+          </a>
+        </div>
+      </div>
+    </section>
+  </div>
+
+  <div class="confetti" id="confetti"></div>
+
+  <script>
+    const SECRET = "14337";
+    const HINT = "Hinweis: Ein Wort, der erste Spitzname, den du mir gegeben hast. ❤️";
+
+    const inputs = Array.from(document.querySelectorAll('.dial input'));
+    inputs.forEach((el,i)=>{
+      el.addEventListener('input',()=>{
+        el.value = (el.value||'').replace(/\D/g,'').slice(0,1);
+        if(i < inputs.length-1 && el.value!=='') inputs[i+1].focus();
+      });
+    });
+
+    document.querySelectorAll('.dial button').forEach(btn=>{
+      btn.addEventListener('click',()=>{
+        const input = btn.parentElement.querySelector('input');
+        const dir = btn.dataset.dir;
+        const val = parseInt(input.value||'0',10);
+        input.value = (dir==='up' ? (val+1) : (val+9)) % 10;
+      })
+    });
+
+    document.getElementById('unlock').addEventListener('click', ()=>{
+      const code = inputs.map(i=>i.value||'0').join('');
+      if(code === SECRET){
+        showContent();
+        burstConfetti();
+      }else{
+        shake();
+      }
+    });
+
+    function showContent(){
+      document.getElementById('lock').style.display='none';
+      document.getElementById('content').style.display='block';
+    }
+
+    function shake(){
+      const heart = document.querySelector('.heart');
+      heart.animate([
+        { transform:'translateX(0)' },
+        { transform:'translateX(-8px)' },
+        { transform:'translateX(8px)' },
+        { transform:'translateX(0)' }
+      ], { duration:300, iterations:1 });
+    }
+
+    function burstConfetti(){
+      const root = document.getElementById('confetti');
+      for(let i=0;i<150;i++){
+        const p = document.createElement('i');
+        p.style.left = Math.random()*100 + 'vw';
+        p.style.transform = `translateY(-10vh) rotate(${Math.random()*180}deg)`;
+        p.style.opacity = Math.random()*0.8 + 0.3;
+        p.style.animationDuration = (Math.random()*1.5 + 1) + 's';
+        p.style.animationDelay = Math.random() * 0.5 + 's';
+        root.appendChild(p);
+        setTimeout(()=>p.remove(), 3000);
+      }
+    }
+
+    document.querySelector('.hint').textContent = HINT;
+    
+    // Función para manejar error del QR
+    function showQRPlaceholder() {
+      document.getElementById('qr-image').style.display = 'none';
+      document.getElementById('qr-placeholder').style.display = 'block';
+    }
+  </script>
+</body>
+</html>
